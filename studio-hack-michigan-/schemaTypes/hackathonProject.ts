@@ -1,4 +1,5 @@
 import {defineField, defineType} from 'sanity'
+import {CHALLENGE_SPONSOR_OPTIONS, type ChallengeSponsorValue} from './challengeSponsors'
 import {portableTextPlainLength} from './portableTextUtils'
 
 /** Plain-text character cap for portable text `description` — keep in sync with `src/lib/portableText.ts`. */
@@ -75,6 +76,60 @@ export const hackathonProjectType = defineType({
       name: 'track',
       type: 'string',
       title: 'Hackathon Track (e.g. Best AI, Best UX)',
+      description: 'Optional free-text prize or theme label. Prefer Awarding sponsor for sponsor challenge winners.',
+    }),
+    defineField({
+      name: 'awardingSponsor',
+      type: 'string',
+      title: 'Awarding sponsor (challenge winner)',
+      description:
+        'Set only on the one winning project per sponsor AI challenge. Leave empty for all other submissions.',
+      options: {
+        list: CHALLENGE_SPONSOR_OPTIONS.map(({value, title}) => ({title, value})),
+        layout: 'radio',
+      },
+      validation: (Rule) =>
+        Rule.custom(async (value: ChallengeSponsorValue | undefined, context) => {
+          if (!value) return true
+
+          const client = context.getClient({apiVersion: '2024-12-01'})
+          const documentId = context.document?._id?.replace(/^drafts\./, '')
+          if (!documentId) return true
+
+          const draftId = `drafts.${documentId}`
+          const existingId = await client.fetch<string | null>(
+            `*[
+              _type == "hackathonProject" &&
+              awardingSponsor == $sponsor &&
+              !(_id in [$documentId, $draftId])
+            ][0]._id`,
+            {sponsor: value, documentId, draftId},
+          )
+
+          if (existingId) {
+            const label =
+              CHALLENGE_SPONSOR_OPTIONS.find((o) => o.value === value)?.title ??
+              value
+            return `Another project is already marked as the winner for ${label}. Clear that project first, or choose a different sponsor.`
+          }
+
+          return true
+        }),
     }),
   ],
+  preview: {
+    select: {
+      title: 'title',
+      awardingSponsor: 'awardingSponsor',
+      media: 'mainImage',
+    },
+    prepare({title, awardingSponsor, media}) {
+      const sponsor = CHALLENGE_SPONSOR_OPTIONS.find((o) => o.value === awardingSponsor)
+      return {
+        title,
+        subtitle: sponsor ? `Challenge winner · ${sponsor.title}` : undefined,
+        media,
+      }
+    },
+  },
 })
