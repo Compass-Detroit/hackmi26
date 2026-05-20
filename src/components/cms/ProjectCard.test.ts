@@ -82,6 +82,21 @@ describe("ProjectCard", () => {
     });
   });
 
+  it("renders challenge winner ribbon at top of full card", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(ProjectCard, {
+      props: {
+        project: { ...baseProject, awardingSponsor: "dte" as const },
+      },
+    });
+    const $ = cheerio.load(html);
+
+    expect($("article.project-card--winner").length).toBe(1);
+    expect($(".winner-ribbon").first().text()).toContain("DTE AI Challenge");
+    expect($("article .winner-ribbon").length).toBe(1);
+    expect($(".card-link").prev(".winner-ribbon").length).toBe(1);
+  });
+
   it("renders compact variant as a single clickable card", async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(ProjectCard, {

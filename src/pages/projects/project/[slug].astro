@@ -1,5 +1,6 @@
 ---
 import {
+  challengeSponsorByKey,
   getProject,
   getProjectSlugs,
   urlFor,
@@ -49,6 +50,16 @@ const metaDescription =
             >
               {project.team.name}
             </a>
+          )
+        }
+        {
+          project.awardingSponsor && (
+            <span class="challenge-winner">
+              {" "}
+              •{" "}
+              {challengeSponsorByKey(project.awardingSponsor).challengeLabel}{" "}
+              winner
+            </span>
           )
         }
         {project.track && <span class="track"> • {project.track}</span>}
@@ -163,6 +174,11 @@ const metaDescription =
 
   .team-link:hover {
     text-decoration: underline;
+  }
+
+  .challenge-winner {
+    color: var(--color-accent-orange);
+    font-weight: 600;
   }
 
   .project-title {
