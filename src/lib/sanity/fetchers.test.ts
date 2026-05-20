@@ -13,6 +13,7 @@ vi.mock("./client", () => ({
 import {
   getProject,
   getProjectSlugs,
+  getChallengeWinners,
   getProjects,
   getTeam,
   getTeamSlugs,
@@ -30,6 +31,13 @@ describe("sanity fetchers", () => {
 
   afterEach(() => {
     consoleErrorSpy.mockRestore();
+  });
+
+  it("getChallengeWinners returns empty array when query returns null", async () => {
+    fetchMock.mockResolvedValueOnce(null);
+
+    await expect(getChallengeWinners()).resolves.toEqual([]);
+    expect(fetchMock).toHaveBeenCalledWith(QUERIES.challengeWinners);
   });
 
   it("getProjects returns empty array when query returns null", async () => {

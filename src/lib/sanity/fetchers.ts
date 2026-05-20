@@ -73,6 +73,17 @@ export function getProject(slug: string): Promise<HackathonProject | null> {
   );
 }
 
+/** Sponsor challenge winners (at most one project per `awardingSponsor`). */
+export function getChallengeWinners(): Promise<HackathonProjectPreview[]> {
+  return safeFetch(
+    "getChallengeWinners",
+    sanityClient
+      .fetch<HackathonProjectPreview[] | null>(QUERIES.challengeWinners)
+      .then((p) => p ?? []),
+    [],
+  );
+}
+
 // ---- Teams -----------------------------------------------------------------
 
 export function getTeamSlugs(): Promise<string[]> {

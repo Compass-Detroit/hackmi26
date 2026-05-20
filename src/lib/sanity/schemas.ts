@@ -1,3 +1,5 @@
+import type { ChallengeSponsorStoredKey } from "./challengeSponsors";
+
 /**
  * Typed shapes mirroring the Sanity studio schemas at
  * `studio-hack-michigan-/schemaTypes/`.
@@ -70,6 +72,8 @@ export interface HackathonProject {
   videoUrl?: string;
   technologies?: string[];
   track?: string;
+  /** Set on the single winning project per sponsor AI challenge. */
+  awardingSponsor?: ChallengeSponsorStoredKey;
 }
 
 /**
@@ -86,6 +90,7 @@ export interface HackathonProjectPreview {
   technologies?: string[];
   githubUrl?: string;
   demoUrl?: string;
+  awardingSponsor?: ChallengeSponsorStoredKey;
 }
 
 /** Minimal team info embedded on a project (post-dereference). */
