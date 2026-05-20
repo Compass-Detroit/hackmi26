@@ -15,5 +15,4 @@ export const CHALLENGE_SPONSOR_OPTIONS = [
   },
 ] as const
 
-export type ChallengeSponsorValue =
-  (typeof CHALLENGE_SPONSOR_OPTIONS)[number]['value']
+export type ChallengeSponsorValue = (typeof CHALLENGE_SPONSOR_OPTIONS)[number]['value']

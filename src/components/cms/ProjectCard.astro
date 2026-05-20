@@ -60,18 +60,16 @@ const challengeWinner = project.awardingSponsor
         challengeWinner && "project-card--winner",
       ]}
     >
-      {
-        challengeWinner && (
-          <p
-            class="winner-ribbon"
-            aria-label={`${challengeWinner.challengeLabel} winner`}
-          >
-            <span class="winner-ribbon__label">
-              {challengeWinner.challengeLabel} winner
-            </span>
-          </p>
-        )
-      }
+      {challengeWinner && (
+        <p
+          class="winner-ribbon"
+          aria-label={`${challengeWinner.challengeLabel} winner`}
+        >
+          <span class="winner-ribbon__label">
+            {challengeWinner.challengeLabel} winner
+          </span>
+        </p>
+      )}
       {project.mainImage && (
         <img
           src={urlFor(project.mainImage).width(400).url()}
@@ -92,18 +90,16 @@ const challengeWinner = project.awardingSponsor
         challengeWinner && "project-card--winner",
       ]}
     >
-      {
-        challengeWinner && (
-          <p
-            class="winner-ribbon"
-            aria-label={`${challengeWinner.challengeLabel} winner`}
-          >
-            <span class="winner-ribbon__label">
-              {challengeWinner.challengeLabel} winner
-            </span>
-          </p>
-        )
-      }
+      {challengeWinner && (
+        <p
+          class="winner-ribbon"
+          aria-label={`${challengeWinner.challengeLabel} winner`}
+        >
+          <span class="winner-ribbon__label">
+            {challengeWinner.challengeLabel} winner
+          </span>
+        </p>
+      )}
       <a href={projectHref} class="card-link">
         {project.mainImage && (
           <div class="image-wrapper">

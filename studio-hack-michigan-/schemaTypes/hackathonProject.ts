@@ -76,7 +76,8 @@ export const hackathonProjectType = defineType({
       name: 'track',
       type: 'string',
       title: 'Hackathon Track (e.g. Best AI, Best UX)',
-      description: 'Optional free-text prize or theme label. Prefer Awarding sponsor for sponsor challenge winners.',
+      description:
+        'Optional free-text prize or theme label. Prefer Awarding sponsor for sponsor challenge winners.',
     }),
     defineField({
       name: 'awardingSponsor',
@@ -107,9 +108,7 @@ export const hackathonProjectType = defineType({
           )
 
           if (existingId) {
-            const label =
-              CHALLENGE_SPONSOR_OPTIONS.find((o) => o.value === value)?.title ??
-              value
+            const label = CHALLENGE_SPONSOR_OPTIONS.find((o) => o.value === value)?.title ?? value
             return `Another project is already marked as the winner for ${label}. Clear that project first, or choose a different sponsor.`
           }
 

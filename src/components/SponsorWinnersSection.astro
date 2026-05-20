@@ -51,9 +51,9 @@ function sponsorLogoLight(sponsor: (typeof CHALLENGE_SPONSOR_OPTIONS)[number]) {
       Challenge winners
     </h2>
     <p class="winners__lede">
-      After 48 hours at TechTown, eight industry tracks, and hundreds of builders
-      going all-in on Michigan&rsquo;s future&mdash;these teams took home the
-      sponsor AI challenges.
+      After 48 hours at TechTown, eight industry tracks, and hundreds of
+      builders going all-in on Michigan&rsquo;s future&mdash;these teams took
+      home the sponsor AI challenges.
     </p>
   </header>
 
@@ -79,76 +79,68 @@ function sponsorLogoLight(sponsor: (typeof CHALLENGE_SPONSOR_OPTIONS)[number]) {
                 <span class="winner-card__badge">Winner</span>
               </div>
 
-              {
-                logoStyle === "project-hero" && project?.mainImage && (
-                  <a href={projectHref} class="winner-card__media">
-                    <img
-                      src={urlFor(project.mainImage)
-                        .width(560)
-                        .height(315)
-                        .fit("crop")
-                        .url()}
-                      alt=""
-                      width={560}
-                      height={315}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </a>
-                )
-              }
+              {logoStyle === "project-hero" && project?.mainImage && (
+                <a href={projectHref} class="winner-card__media">
+                  <img
+                    src={urlFor(project.mainImage)
+                      .width(560)
+                      .height(315)
+                      .fit("crop")
+                      .url()}
+                    alt=""
+                    width={560}
+                    height={315}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </a>
+              )}
 
-              {
-                logoStyle === "banner" ? (
+              {logoStyle === "banner" ? (
+                <MaybeLink
+                  href={sponsor.logoHref}
+                  sponsored
+                  class:list={[
+                    "winner-card__logo-wrap",
+                    sponsorLogoLight(sponsor) &&
+                      "winner-card__logo-wrap--light",
+                  ]}
+                >
+                  <img
+                    src={sponsorLogoSrc(sponsor)}
+                    alt={sponsor.title}
+                    class="winner-card__logo"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </MaybeLink>
+              ) : (
+                <div class="winner-card__sponsor-row">
                   <MaybeLink
                     href={sponsor.logoHref}
                     sponsored
                     class:list={[
-                      "winner-card__logo-wrap",
+                      "winner-card__logo-chip",
                       sponsorLogoLight(sponsor) &&
-                        "winner-card__logo-wrap--light",
+                        "winner-card__logo-chip--light",
                     ]}
+                    aria-label={`${sponsor.title} (opens in new tab)`}
                   >
                     <img
                       src={sponsorLogoSrc(sponsor)}
-                      alt={sponsor.title}
-                      class="winner-card__logo"
+                      alt=""
+                      class="winner-card__logo-chip-img"
                       loading="lazy"
                       decoding="async"
                     />
                   </MaybeLink>
-                ) : (
-                  <div class="winner-card__sponsor-row">
-                    <MaybeLink
-                      href={sponsor.logoHref}
-                      sponsored
-                      class:list={[
-                        "winner-card__logo-chip",
-                        sponsorLogoLight(sponsor) &&
-                          "winner-card__logo-chip--light",
-                      ]}
-                      aria-label={`${sponsor.title} (opens in new tab)`}
-                    >
-                      <img
-                        src={sponsorLogoSrc(sponsor)}
-                        alt=""
-                        class="winner-card__logo-chip-img"
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </MaybeLink>
-                    <p class="winner-card__challenge">
-                      {sponsor.challengeLabel}
-                    </p>
-                  </div>
-                )
-              }
-
-              {
-                logoStyle === "banner" && (
                   <p class="winner-card__challenge">{sponsor.challengeLabel}</p>
-                )
-              }
+                </div>
+              )}
+
+              {logoStyle === "banner" && (
+                <p class="winner-card__challenge">{sponsor.challengeLabel}</p>
+              )}
 
               <h3 class="winner-card__project">
                 <a href={projectHref}>{projectTitle}</a>

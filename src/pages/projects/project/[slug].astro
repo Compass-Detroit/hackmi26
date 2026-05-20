@@ -56,8 +56,9 @@ const metaDescription =
           project.awardingSponsor && (
             <span class="challenge-winner">
               {" "}
-              •{" "}
-              {challengeSponsorByKey(project.awardingSponsor).challengeLabel}{" "}
+              • {
+                challengeSponsorByKey(project.awardingSponsor).challengeLabel
+              }{" "}
               winner
             </span>
           )
