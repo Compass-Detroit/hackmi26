@@ -1,5 +1,6 @@
 ---
 import {
+  challengeSponsorByKey,
   getProject,
   getProjectSlugs,
   urlFor,
@@ -16,18 +17,21 @@ export async function getStaticPaths() {
   return slugs.map((slug) => ({ params: { slug } }));
 }
 
+const base = import.meta.env.BASE_URL;
 const slug = Astro.params.slug;
-if (!slug) return Astro.redirect("/404");
+if (!slug) return Astro.redirect(withBase(base, "/404"));
 
 const project: HackathonProject | null = await getProject(slug);
-if (!project) return Astro.redirect("/404");
-const base = import.meta.env.BASE_URL;
+if (!project) return Astro.redirect(withBase(base, "/404"));
 
 const descriptionBlocks = project.description ?? [];
 const hasDescription = descriptionBlocks.length > 0;
 const metaDescription =
   truncatePlainText(portableTextToPlainText(descriptionBlocks), 160) ||
   project.title;
+const challengeLabel = project.awardingSponsor
+  ? challengeSponsorByKey(project.awardingSponsor).challengeLabel
+  : undefined;
 ---
 
 <PageLayout
@@ -51,6 +55,11 @@ const metaDescription =
             </a>
           )
         }
+        {
+          challengeLabel && (
+            <span class="challenge-winner"> • {challengeLabel} winner</span>
+          )
+        }
         {project.track && <span class="track"> • {project.track}</span>}
       </div>
       <h1 class="project-title">{project.title}</h1>
@@ -64,6 +73,8 @@ const metaDescription =
             alt={project.title}
             loading="eager"
             decoding="async"
+            width={1200}
+            height={675}
           />
         </div>
       )
@@ -146,12 +157,12 @@ const metaDescription =
 <style>
   .project-header {
     text-align: center;
-    margin-bottom: 3rem;
+    margin-bottom: var(--space-xl);
   }
 
   .meta {
     font-size: 1.1rem;
-    margin-bottom: 1rem;
+    margin-bottom: var(--space-sm);
     color: var(--color-text-dim);
   }
 
@@ -165,6 +176,11 @@ const metaDescription =
     text-decoration: underline;
   }
 
+  .challenge-winner {
+    color: var(--color-accent-orange);
+    font-weight: 600;
+  }
+
   .project-title {
     font-size: clamp(2.5rem, 8vw, 4.5rem);
     font-weight: 800;
@@ -174,10 +190,10 @@ const metaDescription =
   .hero-image {
     width: 100%;
     max-height: 600px;
-    border-radius: 1.5rem;
+    border-radius: var(--radius-xl);
     overflow: hidden;
-    margin-bottom: 4rem;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: var(--space-2xl);
+    border: 1px solid var(--color-border);
     background: var(--surface-glass-raised-bg);
   }
 
@@ -190,7 +206,7 @@ const metaDescription =
   .project-grid {
     display: grid;
     grid-template-columns: 1fr 300px;
-    gap: 4rem;
+    gap: var(--space-2xl);
   }
 
   .project-grid--no-description {
@@ -211,9 +227,9 @@ const metaDescription =
 
   .sidebar-block {
     background: var(--surface-glass-raised-bg);
-    padding: 1.5rem;
-    border-radius: 1rem;
-    margin-bottom: 2rem;
+    padding: var(--space-md);
+    border-radius: var(--radius-lg);
+    margin-bottom: var(--space-lg);
     border: 1px solid var(--color-border);
     backdrop-filter: blur(var(--surface-glass-blur));
     -webkit-backdrop-filter: blur(var(--surface-glass-blur));
@@ -221,20 +237,20 @@ const metaDescription =
 
   .sidebar-block h3 {
     font-size: 1.25rem;
-    margin-bottom: 1.25rem;
+    margin-bottom: var(--space-sm);
   }
 
   .links {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--space-sm);
   }
 
   .detail-action {
     display: block;
     text-align: center;
-    padding: 0.8rem;
-    border-radius: 0.6rem;
+    padding: var(--space-xs);
+    border-radius: var(--radius-md);
     text-decoration: none;
     font-weight: 700;
     transition:
@@ -243,7 +259,7 @@ const metaDescription =
   }
 
   .detail-action--github {
-    background: #333;
+    background: var(--color-action-github);
     color: white;
   }
 
@@ -253,7 +269,7 @@ const metaDescription =
   }
 
   .detail-action--video {
-    background: #e11d48;
+    background: var(--color-action-video);
     color: white;
   }
 
@@ -261,7 +277,7 @@ const metaDescription =
     filter: brightness(1.2);
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 56.25rem) {
     .project-grid {
       grid-template-columns: 1fr;
     }

@@ -1,7 +1,7 @@
 {
   "name": "hackmichigan",
   "type": "module",
-  "version": "1.1.1",
+  "version": "1.1.4",
   "description": "Hack Michigan (HackMI) — marketing site and hackathon showcase for the Detroit tech corridor, built with Astro + Sanity.",
   "keywords": [
     "astro",

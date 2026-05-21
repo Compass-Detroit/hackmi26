@@ -1,0 +1,212 @@
+---
+/**
+ * SponsorWinnersSection — showcase grid of challenge winners.
+ *
+ * This is a thin orchestrator:
+ *   1. Merges Sanity winner data with static fallbacks.
+ *   2. Renders a header, a `<WinnerCard>` grid, and a footnote.
+ *
+ * Individual card rendering is delegated to `WinnerCard.astro` (SRP).
+ */
+import {
+  buildWinnerBySponsorMap,
+  CHALLENGE_SPONSOR_OPTIONS,
+} from "../lib/sanity/challengeSponsors";
+import type { HackathonProjectPreview } from "../lib/sanity/schemas";
+import { CHALLENGE_WINNER_FALLBACKS } from "../data/challengeWinnerFallbacks";
+import { withBase } from "../data/nav";
+import { EVENT } from "../data/event";
+import WinnerCard from "./cms/WinnerCard.astro";
+import type { WinnerLogoStyle } from "./cms/WinnerCard.astro";
+
+interface Props {
+  winners?: HackathonProjectPreview[];
+  logoStyle?: WinnerLogoStyle;
+}
+
+const { winners = [], logoStyle = "project-hero" } = Astro.props;
+const base = import.meta.env.BASE_URL;
+
+const winnerBySponsor = buildWinnerBySponsorMap(winners);
+
+const winnerRows = CHALLENGE_SPONSOR_OPTIONS.map((sponsor) => {
+  const project = winnerBySponsor.get(sponsor.value);
+  const fallback = CHALLENGE_WINNER_FALLBACKS[sponsor.value];
+  const projectSlug = project?.slug.current ?? fallback.projectSlug;
+  const projectTitle = project?.title ?? fallback.projectTitle;
+  const teamName = project?.team?.name ?? fallback.teamName;
+  const projectHref = withBase(base, `/projects/project/${projectSlug}/`);
+
+  return { sponsor, project, projectHref, projectTitle, teamName };
+});
+---
+
+<section class="winners" aria-labelledby="winners-heading">
+  <header class="winners__header">
+    <p class="winners__eyebrow">{EVENT.name}</p>
+    <h2 id="winners-heading" class="winners__title">
+      <span class="winners__trophy" aria-hidden="true">🏆</span>
+      Challenge winners
+    </h2>
+    <p class="winners__lede">
+      After 48 hours at TechTown, eight industry tracks, and hundreds of
+      builders going all-in on Michigan&rsquo;s future&mdash;these teams took
+      home the sponsor AI challenges.
+    </p>
+  </header>
+
+  <ol class="winners__grid">
+    {
+      winnerRows.map(
+        ({ sponsor, project, projectHref, projectTitle, teamName }, index) => (
+          <li class="winner-card">
+            <WinnerCard
+              sponsor={sponsor}
+              {...(project ? { project } : {})}
+              projectHref={projectHref}
+              projectTitle={projectTitle}
+              {...(teamName ? { teamName } : {})}
+              logoStyle={logoStyle}
+              index={index}
+            />
+          </li>
+        ),
+      )
+    }
+  </ol>
+
+  <p class="winners__footnote">
+    Winners demo on the Main Stage at
+    <a
+      href="https://www.michigantechweek.com"
+      target="_blank"
+      rel="noopener noreferrer sponsored"
+    >
+      Michigan Tech Week
+    </a>
+    &mdash; Wed, May 20 &middot; 2:30&ndash;3:00&nbsp;PM ET &middot; Michigan Central.
+  </p>
+</section>
+
+<style>
+  .winners {
+    margin-bottom: var(--space-2xl);
+    padding: clamp(1.75rem, 4vw, 2.75rem);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    background:
+      radial-gradient(
+        circle at 88% 12%,
+        rgb(245 158 11 / 16%),
+        transparent 42%
+      ),
+      radial-gradient(
+        circle at 12% 88%,
+        rgb(139 92 246 / 18%),
+        transparent 40%
+      ),
+      var(--surface-glass-raised-bg);
+    box-shadow: var(--shadow-glass);
+  }
+
+  .winners__header {
+    max-width: 42rem;
+    margin: 0 auto var(--space-xl);
+    text-align: center;
+  }
+
+  .winners__eyebrow {
+    margin: 0 0 var(--space-xs);
+    color: var(--color-accent-orange);
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .winners__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem 0.65rem;
+    margin: 0 0 var(--space-sm);
+    color: var(--color-text);
+    font-family: var(--font-heading);
+    font-size: clamp(2rem, 6vw, 3rem);
+    font-weight: 700;
+    line-height: 1.05;
+  }
+
+  .winners__trophy {
+    font-size: 1.15em;
+    filter: drop-shadow(0 0 12px rgb(245 158 11 / 45%));
+  }
+
+  .winners__lede {
+    margin: 0;
+    color: var(--color-text-dim);
+    font-size: 1.05rem;
+    line-height: 1.65;
+  }
+
+  .winners__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .winner-card {
+    min-width: 0;
+  }
+
+  .winners__footnote {
+    margin: var(--space-lg) 0 0;
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text-dim);
+    font-size: 0.98rem;
+    line-height: 1.6;
+    text-align: center;
+  }
+
+  .winners__footnote a {
+    color: var(--color-text);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .winners__footnote a:hover {
+    color: var(--color-primary);
+  }
+
+  @media (max-width: 52rem) {
+    .winners__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .winners {
+      margin-bottom: var(--space-xl);
+      padding: var(--space-md);
+    }
+
+    .winners__header {
+      margin-bottom: var(--space-lg);
+      text-align: left;
+    }
+
+    .winners__title {
+      justify-content: flex-start;
+    }
+
+    .winners__footnote {
+      text-align: left;
+    }
+  }
+</style>

@@ -9,10 +9,43 @@ This repository builds the **Hack Michigan (HackMI)** marketing site. It started
 
 ## [Unreleased]
 
+## [1.1.4] - 2026-05-19
+
+### Added
+
+- Typed Sanity fetch layer (`src/lib/sanity/fetchers.ts`): `safeFetch` wrappers, optional strict mode via `PUBLIC_SANITY_STRICT_MODE`, and `getChallengeWinners()` for sponsor challenge winners.
+- **`awardingSponsor`** on hackathon projects in Sanity (radio list, one winner per sponsor) with Studio validation preventing duplicate winners (`studio-hack-michigan-/schemaTypes/hackathonProject.ts`).
+- Shared sponsor-challenge metadata (`src/lib/sanity/challengeSponsors.ts`, `studio-hack-michigan-/schemaTypes/challengeSponsors.ts`) kept in sync between Studio and the site.
+- **`SponsorWinnersSection`** on `/projects/` — highlights DTE, StartMidwest, AI Collective Detroit, and Compass Detroit challenge winners with logos and links to project detail pages (`src/components/SponsorWinnersSection.astro`).
+- Static winner fallbacks (`src/data/challengeWinnerFallbacks.ts`) until every winning project is tagged in Sanity.
+- Team **`teamDescription`** portable text (up to 1,000 plain-text characters) and wide-logo guidance on team documents; rendered on `/projects/team/[slug]/` (`studio-hack-michigan-/schemaTypes/team.ts`).
+- **`hasSanityImage`** image guard and `teamLogo` URL helper in the Astro Sanity client layer.
+- **`portableTextPlainLength`** utility in Studio for consistent portable-text length validation (`studio-hack-michigan-/schemaTypes/portableTextUtils.ts`).
+- **Media** and **Fuel** sponsor tiers; logos for Why Not Collab (media) and Luminesso Coffee (fuel).
+- AI Collective Detroit as a **community** sponsor.
+- Navigation **scroll-spy** (IntersectionObserver) so active nav links track the section in view (`src/components/Navigation.astro`, `src/data/nav.ts`).
+- `rel="sponsored"` on external sponsor links via `MaybeLink` (`src/components/primitives/MaybeLink.astro`).
+- Shared deploy **rate-limit** module (`src/lib/deploy/rate-limit.js`).
+- Vitest coverage for challenge sponsors, fetchers, team logos, `MaybeLink`, and sponsor logo data.
+- Playwright visual-regression baselines for the projects grid and related UI updates.
+
 ### Changed
 
-- Playwright E2E specs updated to match the new `/projects/` route for the “Projects” navigation link (instead of asserting `/hackathon/`).
-- Canonicalized the legacy `/hackathon/` listing URL by redirecting it to `/projects/` (detail routes under `/hackathon/*` remain unchanged).
+- Hackathon browsing moved under **`/projects/`**: listing, project detail, team detail, and variants routes now live in `src/pages/projects/` (removed `src/pages/hackathon/index.astro`).
+- **Vercel redirects** send `/hackathon/` and legacy `/hackathon/project/*` and `/hackathon/team/*` URLs to their `/projects/` equivalents (`vercel.json`).
+- Playwright E2E specs updated for the `/projects/` “Projects” nav target (replacing `/hackathon/`).
+- Refactored **project cards** and project/team detail layouts (`src/components/cms/ProjectCard.astro`, `src/pages/projects/project/[slug].astro`, `src/pages/projects/team/[slug].astro`).
+- Event **schedule/agenda** aligned with the finalized three-day agenda (`src/data/eventAgenda.ts`).
+- Landing-page **section order** matches navigation; dim secondary text uses a shared `--font-size-body` fluid scale (`src/styles/global.css`).
+- Sponsor logo data expanded (additional tiers/logos, `rel=sponsored` behavior, tests in `src/data/sponsorLogos.test.ts`).
+- Sanity Studio dependency refresh (`studio-hack-michigan-/package.json`).
+
+### Fixed
+
+- Team description validation counts **plain-text characters**, not Portable Text blocks.
+- Duplicate `.team-description` wrapper and unsupported `max-width: stretch` on team pages.
+- Luminesso logo **light surface** treatment and fuel-tier grid layout.
+- Sponsor link UX, register URLs, mobile breakpoints, and Playwright CI routing.
 
 ## [1.1.3] - 2026-05-01
 
@@ -134,6 +167,7 @@ _Initial [astro-darkness](https://github.com/kpab/astro-darkness) template relea
 - @astrojs/rss for feed generation
 - @astrojs/sitemap for SEO optimization
 
+[1.1.4]: https://github.com/Compass-Detroit/hackmi26/compare/v1.1.3...v1.1.4
 [1.1.3]: https://github.com/Compass-Detroit/hackmi26/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/Compass-Detroit/hackmi26/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/Compass-Detroit/hackmi26/compare/v1.1.0...v1.1.1

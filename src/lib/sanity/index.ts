@@ -5,6 +5,7 @@
  *   import { getProjects, urlFor, type HackathonProjectPreview } from "~/lib/sanity";
  */
 
+export * from "./challengeSponsors";
 export * from "./client";
 export * from "./fetchers";
 export * from "./memberSocials";

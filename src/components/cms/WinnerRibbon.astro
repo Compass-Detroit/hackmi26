@@ -1,0 +1,37 @@
+---
+/**
+ * WinnerRibbon — shared "challenge winner" ribbon strip.
+ *
+ * Used at the top of both `ProjectCard` and `WinnerCard` to display the
+ * sponsor challenge label. Extracted to a single component so the markup,
+ * gradient, and a11y attributes stay consistent (DRY).
+ */
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<p class="winner-ribbon" aria-label={`${label} winner`}>
+  <span class="winner-ribbon__label">{label} winner</span>
+</p>
+
+<style>
+  .winner-ribbon {
+    margin: 0;
+    padding: 0.55rem var(--space-sm);
+    background: var(--gradient-winner);
+    border-bottom: 1px solid var(--color-winner-border);
+    color: var(--color-accent-orange);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    line-height: 1.3;
+    text-transform: uppercase;
+  }
+
+  .winner-ribbon__label {
+    display: block;
+  }
+</style>

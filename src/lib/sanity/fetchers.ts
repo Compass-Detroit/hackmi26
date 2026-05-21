@@ -41,26 +41,23 @@ async function safeFetch<T>(
   }
 }
 
-// ---- Projects --------------------------------------------------------------
-
-export function getProjectSlugs(): Promise<string[]> {
+/** Shorthand for list-fetchers that normalise Sanity's nullable arrays. */
+function fetchList<T>(label: string, query: string): Promise<T[]> {
   return safeFetch(
-    "getProjectSlugs",
-    sanityClient
-      .fetch<string[] | null>(QUERIES.projectSlugs)
-      .then((s) => s ?? []),
+    label,
+    sanityClient.fetch<T[] | null>(query).then((r) => r ?? []),
     [],
   );
 }
 
+// ---- Projects --------------------------------------------------------------
+
+export function getProjectSlugs(): Promise<string[]> {
+  return fetchList<string>("getProjectSlugs", QUERIES.projectSlugs);
+}
+
 export function getProjects(): Promise<HackathonProjectPreview[]> {
-  return safeFetch(
-    "getProjects",
-    sanityClient
-      .fetch<HackathonProjectPreview[] | null>(QUERIES.projectList)
-      .then((p) => p ?? []),
-    [],
-  );
+  return fetchList<HackathonProjectPreview>("getProjects", QUERIES.projectList);
 }
 
 export function getProject(slug: string): Promise<HackathonProject | null> {
@@ -73,24 +70,22 @@ export function getProject(slug: string): Promise<HackathonProject | null> {
   );
 }
 
-// ---- Teams -----------------------------------------------------------------
-
-export function getTeamSlugs(): Promise<string[]> {
-  return safeFetch(
-    "getTeamSlugs",
-    sanityClient.fetch<string[] | null>(QUERIES.teamSlugs).then((s) => s ?? []),
-    [],
+/** Sponsor challenge winners (at most one project per `awardingSponsor`). */
+export function getChallengeWinners(): Promise<HackathonProjectPreview[]> {
+  return fetchList<HackathonProjectPreview>(
+    "getChallengeWinners",
+    QUERIES.challengeWinners,
   );
 }
 
+// ---- Teams -----------------------------------------------------------------
+
+export function getTeamSlugs(): Promise<string[]> {
+  return fetchList<string>("getTeamSlugs", QUERIES.teamSlugs);
+}
+
 export function getTeams(): Promise<TeamWithProjects[]> {
-  return safeFetch(
-    "getTeams",
-    sanityClient
-      .fetch<TeamWithProjects[] | null>(QUERIES.teamList)
-      .then((t) => t ?? []),
-    [],
-  );
+  return fetchList<TeamWithProjects>("getTeams", QUERIES.teamList);
 }
 
 export function getTeam(slug: string): Promise<TeamWithProjects | null> {

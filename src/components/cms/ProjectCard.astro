@@ -16,6 +16,7 @@
  */
 import {
   urlFor,
+  challengeSponsorByKey,
   HACKATHON_CARD_DESCRIPTION_CHARS,
   portableTextToPlainText,
   truncatePlainText,
@@ -23,6 +24,7 @@ import {
 } from "../../lib/sanity";
 import { withBase } from "../../data/nav";
 import TeamBadge from "./TeamBadge.astro";
+import WinnerRibbon from "./WinnerRibbon.astro";
 
 interface Props {
   project: HackathonProjectPreview;
@@ -43,19 +45,31 @@ const descriptionPreview =
         HACKATHON_CARD_DESCRIPTION_CHARS,
       )
     : "";
+const challengeWinner = project.awardingSponsor
+  ? challengeSponsorByKey(project.awardingSponsor)
+  : undefined;
 ---
 
 {
   variant === "compact" ? (
     <a
       href={projectHref}
-      class="project-card--compact glass-card glass-card--interactive"
+      class:list={[
+        "project-card--compact",
+        "glass-card",
+        "glass-card--interactive",
+        challengeWinner && "project-card--winner",
+      ]}
     >
+      {challengeWinner && (
+        <WinnerRibbon label={challengeWinner.challengeLabel} />
+      )}
       {project.mainImage && (
         <img
           src={urlFor(project.mainImage).width(400).url()}
           alt={project.title}
           loading="lazy"
+          decoding="async"
         />
       )}
       <div class="compact-info">
@@ -63,7 +77,17 @@ const descriptionPreview =
       </div>
     </a>
   ) : (
-    <article class="project-card glass-card glass-card--interactive">
+    <article
+      class:list={[
+        "project-card",
+        "glass-card",
+        "glass-card--interactive",
+        challengeWinner && "project-card--winner",
+      ]}
+    >
+      {challengeWinner && (
+        <WinnerRibbon label={challengeWinner.challengeLabel} />
+      )}
       <a href={projectHref} class="card-link">
         {project.mainImage && (
           <div class="image-wrapper">
@@ -71,6 +95,7 @@ const descriptionPreview =
               src={urlFor(project.mainImage).width(600).url()}
               alt={project.title}
               loading="lazy"
+              decoding="async"
             />
           </div>
         )}
@@ -117,6 +142,13 @@ const descriptionPreview =
     overflow: hidden;
   }
 
+  .project-card--winner {
+    border-color: var(--color-winner-glow);
+    box-shadow:
+      var(--shadow-glass),
+      0 0 0 1px rgb(245 158 11 / 12%);
+  }
+
   .image-wrapper img {
     width: 100%;
     aspect-ratio: 16/9;
@@ -124,7 +156,7 @@ const descriptionPreview =
   }
 
   .content {
-    padding: 1.5rem;
+    padding: var(--space-md);
   }
 
   .title-link {
@@ -136,9 +168,9 @@ const descriptionPreview =
     color: var(--color-primary);
   }
 
-  h2 {
+  .project-card h2 {
     font-size: 1.5rem;
-    margin-bottom: 0.75rem;
+    margin-bottom: var(--space-xs);
     transition: color var(--duration-fast) ease;
   }
 
@@ -146,7 +178,7 @@ const descriptionPreview =
     color: var(--color-text-dim);
     font-size: 0.95rem;
     line-height: 1.6;
-    margin-bottom: 1.5rem;
+    margin-bottom: var(--space-md);
     display: -webkit-box;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
@@ -154,12 +186,12 @@ const descriptionPreview =
   }
 
   .tag-list {
-    margin-bottom: 1.5rem;
+    margin-bottom: var(--space-md);
   }
 
   .links {
     display: flex;
-    gap: 1rem;
+    gap: var(--space-sm);
   }
 
   .links a {
@@ -190,7 +222,7 @@ const descriptionPreview =
   }
 
   .compact-info {
-    padding: 1rem;
+    padding: var(--space-sm);
   }
 
   .compact-info h3 {

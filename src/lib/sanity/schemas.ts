@@ -1,3 +1,5 @@
+import type { ChallengeSponsorStoredKey } from "./challengeSponsors";
+
 /**
  * Typed shapes mirroring the Sanity studio schemas at
  * `studio-hack-michigan-/schemaTypes/`.
@@ -70,23 +72,30 @@ export interface HackathonProject {
   videoUrl?: string;
   technologies?: string[];
   track?: string;
+  /** Set on the single winning project per sponsor AI challenge. */
+  awardingSponsor?: ChallengeSponsorStoredKey;
 }
 
 /**
  * A reduced project shape for listing pages — only the fields the card
- * renderer needs. Keep in sync with `projectPreviewProjection` in queries.ts.
+ * renderer needs. Derived from `HackathonProject` via `Pick` so the two
+ * types can never drift independently.
+ *
+ * Keep in sync with `projectPreviewProjection` in queries.ts.
  */
-export interface HackathonProjectPreview {
-  _id: string;
-  title: string;
-  slug: Slug;
-  team?: TeamRef;
-  description?: PortableTextBlock[];
-  mainImage?: SanityImage;
-  technologies?: string[];
-  githubUrl?: string;
-  demoUrl?: string;
-}
+export type HackathonProjectPreview = Pick<
+  HackathonProject,
+  | "_id"
+  | "title"
+  | "slug"
+  | "team"
+  | "description"
+  | "mainImage"
+  | "technologies"
+  | "githubUrl"
+  | "demoUrl"
+  | "awardingSponsor"
+>;
 
 /** Minimal team info embedded on a project (post-dereference). */
 export interface TeamRef {
