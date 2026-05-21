@@ -62,66 +62,76 @@ const hasMedia = logoStyle === "project-hero" && !!project?.mainImage;
     <span class="winner-card__badge">Winner</span>
   </div>
 
-  {hasMedia && project?.mainImage && (
-    <a href={projectHref} class="winner-card__media" aria-label={projectTitle}>
-      <img
-        src={urlFor(project.mainImage)
-          .width(560)
-          .height(315)
-          .fit("crop")
-          .url()}
-        alt=""
-        width={560}
-        height={315}
-        loading="lazy"
-        decoding="async"
-      />
-    </a>
-  )}
+  {
+    hasMedia && project?.mainImage && (
+      <a
+        href={projectHref}
+        class="winner-card__media"
+        aria-label={projectTitle}
+      >
+        <img
+          src={urlFor(project.mainImage)
+            .width(560)
+            .height(315)
+            .fit("crop")
+            .url()}
+          alt=""
+          width={560}
+          height={315}
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
+    )
+  }
 
-  {logoStyle === "banner" ? (
-    <MaybeLink
-      href={sponsor.logoHref}
-      sponsored
-      class:list={[
-        "winner-card__logo-wrap",
-        isLight && "winner-card__logo-wrap--light",
-      ]}
-    >
-      <img
-        src={logoSrc}
-        alt={sponsor.title}
-        class="winner-card__logo"
-        loading="lazy"
-        decoding="async"
-      />
-    </MaybeLink>
-  ) : (
-    <div class="winner-card__sponsor-row">
+  {
+    logoStyle === "banner" ? (
       <MaybeLink
         href={sponsor.logoHref}
         sponsored
         class:list={[
-          "winner-card__logo-chip",
-          isLight && "winner-card__logo-chip--light",
+          "winner-card__logo-wrap",
+          isLight && "winner-card__logo-wrap--light",
         ]}
-        aria-label={`${sponsor.title} (opens in new tab)`}
       >
         <img
           src={logoSrc}
-          alt=""
-          class="winner-card__logo-chip-img"
+          alt={sponsor.title}
+          class="winner-card__logo"
           loading="lazy"
           decoding="async"
         />
       </MaybeLink>
-      <p class="winner-card__challenge">{sponsor.challengeLabel}</p>
-    </div>
-  )}
+    ) : (
+      <div class="winner-card__sponsor-row">
+        <MaybeLink
+          href={sponsor.logoHref}
+          sponsored
+          class:list={[
+            "winner-card__logo-chip",
+            isLight && "winner-card__logo-chip--light",
+          ]}
+          aria-label={`${sponsor.title} (opens in new tab)`}
+        >
+          <img
+            src={logoSrc}
+            alt=""
+            class="winner-card__logo-chip-img"
+            loading="lazy"
+            decoding="async"
+          />
+        </MaybeLink>
+        <p class="winner-card__challenge">{sponsor.challengeLabel}</p>
+      </div>
+    )
+  }
 
-  {logoStyle === "banner" && (
-    <p class="winner-card__challenge">{sponsor.challengeLabel}</p>
-  )}
+  {
+    logoStyle === "banner" && (
+      <p class="winner-card__challenge">{sponsor.challengeLabel}</p>
+    )
+  }
 
   <h3 class="winner-card__project">
     <a href={projectHref}>{projectTitle}</a>
@@ -129,7 +139,11 @@ const hasMedia = logoStyle === "project-hero" && !!project?.mainImage;
 
   {teamName && <p class="winner-card__team">{teamName}</p>}
 
-  <a href={projectHref} class="winner-card__cta" aria-label={`View project: ${projectTitle}`}>
+  <a
+    href={projectHref}
+    class="winner-card__cta"
+    aria-label={`View project: ${projectTitle}`}
+  >
     View project
     <span aria-hidden="true">→</span>
   </a>

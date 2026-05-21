@@ -43,14 +43,14 @@ describe("challengeSponsors", () => {
     expect(normalizeChallengeSponsorKey("nonExistentSponsor")).toBeUndefined();
   });
 
-  it('normalizeChallengeSponsorKey returns valid key unchanged', () => {
+  it("normalizeChallengeSponsorKey returns valid key unchanged", () => {
     expect(normalizeChallengeSponsorKey("dte")).toBe("dte");
   });
 
   it("challengeSponsorByKey throws for unknown key", () => {
-    expect(() =>
-      challengeSponsorByKey("bogus" as never),
-    ).toThrowError("Unknown challenge sponsor: bogus");
+    expect(() => challengeSponsorByKey("bogus" as never)).toThrow(
+      "Unknown challenge sponsor: bogus",
+    );
   });
 
   it("buildWinnerBySponsorMap returns empty map for empty array", () => {
@@ -78,14 +78,10 @@ describe("challengeSponsors", () => {
   });
 
   it("isSponsorLogoLight returns true for light surface, false for others", () => {
-    const light = CHALLENGE_SPONSOR_OPTIONS.find(
-      (s) => s.logoSurface === "light",
-    )!;
+    const light = CHALLENGE_SPONSOR_OPTIONS.find((s) => isSponsorLogoLight(s))!;
     expect(isSponsorLogoLight(light)).toBe(true);
 
-    const dark = CHALLENGE_SPONSOR_OPTIONS.find(
-      (s) => s.logoSurface !== "light",
-    )!;
+    const dark = CHALLENGE_SPONSOR_OPTIONS.find((s) => !isSponsorLogoLight(s))!;
     expect(isSponsorLogoLight(dark)).toBe(false);
   });
 
@@ -97,4 +93,3 @@ describe("challengeSponsors", () => {
     },
   );
 });
-

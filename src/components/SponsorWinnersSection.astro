@@ -62,10 +62,10 @@ const winnerRows = CHALLENGE_SPONSOR_OPTIONS.map((sponsor) => {
           <li class="winner-card">
             <WinnerCard
               sponsor={sponsor}
-              project={project}
+              {...(project ? { project } : {})}
               projectHref={projectHref}
               projectTitle={projectTitle}
-              teamName={teamName}
+              {...(teamName ? { teamName } : {})}
               logoStyle={logoStyle}
               index={index}
             />

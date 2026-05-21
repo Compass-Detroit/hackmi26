@@ -50,9 +50,10 @@ export type ChallengeSponsorKey =
   (typeof CHALLENGE_SPONSOR_OPTIONS)[number]["value"];
 
 /** Pre-built index for O(1) sponsor lookup by key. */
-const SPONSOR_BY_KEY = new Map<string, (typeof CHALLENGE_SPONSOR_OPTIONS)[number]>(
-  CHALLENGE_SPONSOR_OPTIONS.map((s) => [s.value, s]),
-);
+const SPONSOR_BY_KEY = new Map<
+  string,
+  (typeof CHALLENGE_SPONSOR_OPTIONS)[number]
+>(CHALLENGE_SPONSOR_OPTIONS.map((s) => [s.value, s]));
 
 /** @deprecated Studio value before Compass was named explicitly — maps to `compassDetroit`. */
 export const CHALLENGE_SPONSOR_LEGACY_KEYS = {
