@@ -24,6 +24,7 @@ import {
 } from "../../lib/sanity";
 import { withBase } from "../../data/nav";
 import TeamBadge from "./TeamBadge.astro";
+import WinnerRibbon from "./WinnerRibbon.astro";
 
 interface Props {
   project: HackathonProjectPreview;
@@ -61,20 +62,14 @@ const challengeWinner = project.awardingSponsor
       ]}
     >
       {challengeWinner && (
-        <p
-          class="winner-ribbon"
-          aria-label={`${challengeWinner.challengeLabel} winner`}
-        >
-          <span class="winner-ribbon__label">
-            {challengeWinner.challengeLabel} winner
-          </span>
-        </p>
+        <WinnerRibbon label={challengeWinner.challengeLabel} />
       )}
       {project.mainImage && (
         <img
           src={urlFor(project.mainImage).width(400).url()}
           alt={project.title}
           loading="lazy"
+          decoding="async"
         />
       )}
       <div class="compact-info">
@@ -91,14 +86,7 @@ const challengeWinner = project.awardingSponsor
       ]}
     >
       {challengeWinner && (
-        <p
-          class="winner-ribbon"
-          aria-label={`${challengeWinner.challengeLabel} winner`}
-        >
-          <span class="winner-ribbon__label">
-            {challengeWinner.challengeLabel} winner
-          </span>
-        </p>
+        <WinnerRibbon label={challengeWinner.challengeLabel} />
       )}
       <a href={projectHref} class="card-link">
         {project.mainImage && (
@@ -107,6 +95,7 @@ const challengeWinner = project.awardingSponsor
               src={urlFor(project.mainImage).width(600).url()}
               alt={project.title}
               loading="lazy"
+              decoding="async"
             />
           </div>
         )}
@@ -148,34 +137,13 @@ const challengeWinner = project.awardingSponsor
 }
 
 <style>
-  .winner-ribbon {
-    margin: 0;
-    padding: 0.55rem 1rem;
-    background: linear-gradient(
-      90deg,
-      rgb(245 158 11 / 22%),
-      rgb(139 92 246 / 18%)
-    );
-    border-bottom: 1px solid rgb(245 158 11 / 35%);
-    color: var(--color-accent-orange);
-    font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    line-height: 1.3;
-    text-transform: uppercase;
-  }
-
-  .winner-ribbon__label {
-    display: block;
-  }
-
   /* ---- Full variant -------------------------------------------------- */
   .project-card {
     overflow: hidden;
   }
 
   .project-card--winner {
-    border-color: rgb(245 158 11 / 40%);
+    border-color: var(--color-winner-glow);
     box-shadow:
       var(--shadow-glass),
       0 0 0 1px rgb(245 158 11 / 12%);
@@ -188,7 +156,7 @@ const challengeWinner = project.awardingSponsor
   }
 
   .content {
-    padding: 1.5rem;
+    padding: var(--space-md);
   }
 
   .title-link {
@@ -200,9 +168,9 @@ const challengeWinner = project.awardingSponsor
     color: var(--color-primary);
   }
 
-  h2 {
+  .project-card h2 {
     font-size: 1.5rem;
-    margin-bottom: 0.75rem;
+    margin-bottom: var(--space-xs);
     transition: color var(--duration-fast) ease;
   }
 
@@ -210,7 +178,7 @@ const challengeWinner = project.awardingSponsor
     color: var(--color-text-dim);
     font-size: 0.95rem;
     line-height: 1.6;
-    margin-bottom: 1.5rem;
+    margin-bottom: var(--space-md);
     display: -webkit-box;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
@@ -218,12 +186,12 @@ const challengeWinner = project.awardingSponsor
   }
 
   .tag-list {
-    margin-bottom: 1.5rem;
+    margin-bottom: var(--space-md);
   }
 
   .links {
     display: flex;
-    gap: 1rem;
+    gap: var(--space-sm);
   }
 
   .links a {
@@ -254,7 +222,7 @@ const challengeWinner = project.awardingSponsor
   }
 
   .compact-info {
-    padding: 1rem;
+    padding: var(--space-sm);
   }
 
   .compact-info h3 {

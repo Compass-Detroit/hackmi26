@@ -80,6 +80,18 @@
   /* Navigation.astro uses this width as raw `1170px` in @media (var() unsupported there). */
   --bp-nav-mobile: 1170px;
 
+  /* ---- Winner / challenge surfaces ---- */
+  --gradient-winner: linear-gradient(
+    90deg,
+    rgb(245 158 11 / 22%),
+    rgb(139 92 246 / 18%)
+  );
+  --color-winner-border: rgb(245 158 11 / 35%);
+  --color-winner-border-hover: rgb(245 158 11 / 42%);
+  --color-winner-glow: rgb(245 158 11 / 40%);
+  --color-action-github: #333;
+  --color-action-video: #e11d48;
+
   /* ---- Motion ---- */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-fast: 0.2s;

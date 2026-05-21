@@ -1,9 +1,19 @@
-import type { HackathonProjectPreview } from "./schemas";
-
 /**
  * Sponsor AI challenge tracks — one winning project per sponsor.
  * Keep in sync with `studio-hack-michigan-/schemaTypes/challengeSponsors.ts`.
  */
+
+/** Shape of a single challenge sponsor entry. */
+export interface ChallengeSponsor {
+  readonly value: string;
+  readonly title: string;
+  readonly challengeLabel: string;
+  readonly logoSrc: string;
+  readonly logoHref: string;
+  /** Surface the logo sits on — affects chip/wrap background. Defaults to `"dark"`. */
+  readonly logoSurface?: "light" | "dark";
+}
+
 export const CHALLENGE_SPONSOR_OPTIONS = [
   {
     value: "dte",
@@ -25,7 +35,7 @@ export const CHALLENGE_SPONSOR_OPTIONS = [
     challengeLabel: "The AI Collective Detroit Challenge",
     logoSrc: "/images/sponsors/com_AI_Collective_Detroit.png",
     logoHref: "https://www.aicollective.com/chapters/detroit",
-    logoSurface: "light" as const,
+    logoSurface: "light",
   },
   {
     value: "compassDetroit",
@@ -34,22 +44,15 @@ export const CHALLENGE_SPONSOR_OPTIONS = [
     logoSrc: "/images/site/compass-logo.svg",
     logoHref: "https://compassdetroit.com",
   },
-] as const;
+] as const satisfies readonly ChallengeSponsor[];
 
 export type ChallengeSponsorKey =
   (typeof CHALLENGE_SPONSOR_OPTIONS)[number]["value"];
 
-/** Index Sanity winner projects by normalized `awardingSponsor` (last write wins). */
-export function buildWinnerBySponsorMap(
-  winners: readonly HackathonProjectPreview[],
-): Map<ChallengeSponsorKey, HackathonProjectPreview> {
-  const map = new Map<ChallengeSponsorKey, HackathonProjectPreview>();
-  for (const project of winners) {
-    const key = normalizeChallengeSponsorKey(project.awardingSponsor);
-    if (key) map.set(key, project);
-  }
-  return map;
-}
+/** Pre-built index for O(1) sponsor lookup by key. */
+const SPONSOR_BY_KEY = new Map<string, (typeof CHALLENGE_SPONSOR_OPTIONS)[number]>(
+  CHALLENGE_SPONSOR_OPTIONS.map((s) => [s.value, s]),
+);
 
 /** @deprecated Studio value before Compass was named explicitly — maps to `compassDetroit`. */
 export const CHALLENGE_SPONSOR_LEGACY_KEYS = {
@@ -69,18 +72,36 @@ export function normalizeChallengeSponsorKey(
       key as keyof typeof CHALLENGE_SPONSOR_LEGACY_KEYS
     ];
   }
-  if (CHALLENGE_SPONSOR_OPTIONS.some((s) => s.value === key)) {
-    return key as ChallengeSponsorKey;
-  }
-  return undefined;
+  return SPONSOR_BY_KEY.has(key) ? (key as ChallengeSponsorKey) : undefined;
 }
 
 export function challengeSponsorByKey(
   key: ChallengeSponsorStoredKey,
 ): (typeof CHALLENGE_SPONSOR_OPTIONS)[number] {
   const normalized = normalizeChallengeSponsorKey(key);
-  if (!normalized) throw new Error(`Unknown challenge sponsor: ${key}`);
-  const match = CHALLENGE_SPONSOR_OPTIONS.find((s) => s.value === normalized);
+  const match = normalized ? SPONSOR_BY_KEY.get(normalized) : undefined;
   if (!match) throw new Error(`Unknown challenge sponsor: ${key}`);
   return match;
+}
+
+/** Whether a sponsor entry has a light logo surface. */
+export function isSponsorLogoLight(sponsor: ChallengeSponsor): boolean {
+  return sponsor.logoSurface === "light";
+}
+
+/** Any object that carries an optional `awardingSponsor` key. */
+interface HasAwardingSponsor {
+  awardingSponsor?: string;
+}
+
+/** Index winner objects by normalized `awardingSponsor` (last write wins). */
+export function buildWinnerBySponsorMap<T extends HasAwardingSponsor>(
+  winners: readonly T[],
+): Map<ChallengeSponsorKey, T> {
+  const map = new Map<ChallengeSponsorKey, T>();
+  for (const project of winners) {
+    const key = normalizeChallengeSponsorKey(project.awardingSponsor);
+    if (key) map.set(key, project);
+  }
+  return map;
 }

@@ -1,17 +1,23 @@
 ---
+/**
+ * SponsorWinnersSection — showcase grid of challenge winners.
+ *
+ * This is a thin orchestrator:
+ *   1. Merges Sanity winner data with static fallbacks.
+ *   2. Renders a header, a `<WinnerCard>` grid, and a footnote.
+ *
+ * Individual card rendering is delegated to `WinnerCard.astro` (SRP).
+ */
 import {
   buildWinnerBySponsorMap,
   CHALLENGE_SPONSOR_OPTIONS,
 } from "../lib/sanity/challengeSponsors";
-import { urlFor } from "../lib/sanity";
 import type { HackathonProjectPreview } from "../lib/sanity/schemas";
 import { CHALLENGE_WINNER_FALLBACKS } from "../data/challengeWinnerFallbacks";
-import { publicAssetUrl } from "../data/siteLogos";
 import { withBase } from "../data/nav";
-import MaybeLink from "./primitives/MaybeLink.astro";
-
-/** `banner` = large logo block; `inline` = small mark by challenge; `project-hero` = screenshot + inline mark. */
-export type WinnerLogoStyle = "banner" | "inline" | "project-hero";
+import { EVENT } from "../data/event";
+import WinnerCard from "./cms/WinnerCard.astro";
+import type { WinnerLogoStyle } from "./cms/WinnerCard.astro";
 
 interface Props {
   winners?: HackathonProjectPreview[];
@@ -33,19 +39,11 @@ const winnerRows = CHALLENGE_SPONSOR_OPTIONS.map((sponsor) => {
 
   return { sponsor, project, projectHref, projectTitle, teamName };
 });
-
-function sponsorLogoSrc(sponsor: (typeof CHALLENGE_SPONSOR_OPTIONS)[number]) {
-  return publicAssetUrl(base, sponsor.logoSrc);
-}
-
-function sponsorLogoLight(sponsor: (typeof CHALLENGE_SPONSOR_OPTIONS)[number]) {
-  return "logoSurface" in sponsor && sponsor.logoSurface === "light";
-}
 ---
 
 <section class="winners" aria-labelledby="winners-heading">
   <header class="winners__header">
-    <p class="winners__eyebrow">Hack Michigan 2026</p>
+    <p class="winners__eyebrow">{EVENT.name}</p>
     <h2 id="winners-heading" class="winners__title">
       <span class="winners__trophy" aria-hidden="true">🏆</span>
       Challenge winners
@@ -62,97 +60,15 @@ function sponsorLogoLight(sponsor: (typeof CHALLENGE_SPONSOR_OPTIONS)[number]) {
       winnerRows.map(
         ({ sponsor, project, projectHref, projectTitle, teamName }, index) => (
           <li class="winner-card">
-            <article
-              class:list={[
-                "winner-card__inner",
-                "glass-card",
-                "glass-card--interactive",
-                logoStyle === "project-hero" &&
-                  project?.mainImage &&
-                  "winner-card__inner--has-media",
-              ]}
-            >
-              <div class="winner-card__meta">
-                <span class="winner-card__rank" aria-hidden="true">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span class="winner-card__badge">Winner</span>
-              </div>
-
-              {logoStyle === "project-hero" && project?.mainImage && (
-                <a href={projectHref} class="winner-card__media">
-                  <img
-                    src={urlFor(project.mainImage)
-                      .width(560)
-                      .height(315)
-                      .fit("crop")
-                      .url()}
-                    alt=""
-                    width={560}
-                    height={315}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </a>
-              )}
-
-              {logoStyle === "banner" ? (
-                <MaybeLink
-                  href={sponsor.logoHref}
-                  sponsored
-                  class:list={[
-                    "winner-card__logo-wrap",
-                    sponsorLogoLight(sponsor) &&
-                      "winner-card__logo-wrap--light",
-                  ]}
-                >
-                  <img
-                    src={sponsorLogoSrc(sponsor)}
-                    alt={sponsor.title}
-                    class="winner-card__logo"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </MaybeLink>
-              ) : (
-                <div class="winner-card__sponsor-row">
-                  <MaybeLink
-                    href={sponsor.logoHref}
-                    sponsored
-                    class:list={[
-                      "winner-card__logo-chip",
-                      sponsorLogoLight(sponsor) &&
-                        "winner-card__logo-chip--light",
-                    ]}
-                    aria-label={`${sponsor.title} (opens in new tab)`}
-                  >
-                    <img
-                      src={sponsorLogoSrc(sponsor)}
-                      alt=""
-                      class="winner-card__logo-chip-img"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </MaybeLink>
-                  <p class="winner-card__challenge">{sponsor.challengeLabel}</p>
-                </div>
-              )}
-
-              {logoStyle === "banner" && (
-                <p class="winner-card__challenge">{sponsor.challengeLabel}</p>
-              )}
-
-              <h3 class="winner-card__project">
-                <a href={projectHref}>{projectTitle}</a>
-              </h3>
-
-              {teamName && <p class="winner-card__team">{teamName}</p>}
-
-              <a href={projectHref} class="winner-card__cta">
-                View project
-                <span aria-hidden="true">→</span>
-              </a>
-            </article>
+            <WinnerCard
+              sponsor={sponsor}
+              project={project}
+              projectHref={projectHref}
+              projectTitle={projectTitle}
+              teamName={teamName}
+              logoStyle={logoStyle}
+              index={index}
+            />
           </li>
         ),
       )
@@ -245,213 +161,6 @@ function sponsorLogoLight(sponsor: (typeof CHALLENGE_SPONSOR_OPTIONS)[number]) {
 
   .winner-card {
     min-width: 0;
-  }
-
-  .winner-card__inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-sm);
-    height: 100%;
-    padding: var(--space-md);
-    overflow: hidden;
-    border-color: rgb(245 158 11 / 18%);
-    transition:
-      border-color var(--duration-fast) ease,
-      transform var(--duration-fast) ease,
-      box-shadow var(--duration-fast) ease;
-  }
-
-  .winner-card__inner:hover {
-    border-color: rgb(245 158 11 / 42%);
-    transform: translateY(-2px);
-  }
-
-  .winner-card__meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-xs);
-  }
-
-  .winner-card__rank {
-    color: rgb(148 163 184 / 70%);
-    font-family: var(--font-heading);
-    font-size: 0.85rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-  }
-
-  .winner-card__badge {
-    padding: 0.2rem 0.55rem;
-    border-radius: var(--radius-pill, 999px);
-    background: linear-gradient(
-      90deg,
-      rgb(245 158 11 / 28%),
-      rgb(139 92 246 / 22%)
-    );
-    color: var(--color-accent-orange);
-    font-size: 0.68rem;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-
-  .winner-card__logo-wrap {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-    width: min(100%, 11rem);
-    height: 11rem;
-    margin-inline: auto;
-    padding: 0.7rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: rgb(2 6 23 / 35%);
-    text-decoration: none;
-  }
-
-  .winner-card__logo-wrap--light {
-    background: rgb(248 250 252 / 92%);
-  }
-
-  .winner-card__logo {
-    max-width: 100%;
-    max-height: 100%;
-    width: auto;
-    height: auto;
-    object-fit: contain;
-  }
-
-  .winner-card__inner--has-media {
-    gap: 0;
-    padding-top: 0;
-  }
-
-  .winner-card__inner--has-media .winner-card__meta,
-  .winner-card__inner--has-media .winner-card__sponsor-row,
-  .winner-card__inner--has-media .winner-card__project,
-  .winner-card__inner--has-media .winner-card__team,
-  .winner-card__inner--has-media .winner-card__cta {
-    margin-inline: var(--space-md);
-  }
-
-  .winner-card__inner--has-media .winner-card__meta {
-    margin-top: var(--space-sm);
-  }
-
-  .winner-card__inner--has-media .winner-card__sponsor-row {
-    margin-top: var(--space-sm);
-  }
-
-  .winner-card__inner--has-media .winner-card__cta {
-    margin-bottom: var(--space-md);
-  }
-
-  .winner-card__media {
-    display: block;
-    text-decoration: none;
-  }
-
-  .winner-card__media img {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-    border-bottom: 1px solid var(--color-border);
-  }
-
-  .winner-card__sponsor-row {
-    display: flex;
-    align-items: center;
-    gap: var(--space-md);
-    min-width: 0;
-  }
-
-  .winner-card__logo-chip {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-    width: 8.5rem;
-    height: 8.5rem;
-    padding: 0.55rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    background: rgb(2 6 23 / 40%);
-    text-decoration: none;
-  }
-
-  .winner-card__logo-chip--light {
-    background: rgb(248 250 252 / 94%);
-  }
-
-  .winner-card__logo-chip-img {
-    max-width: 100%;
-    max-height: 100%;
-    width: auto;
-    height: auto;
-    object-fit: contain;
-  }
-
-  .winner-card__challenge {
-    margin: 0;
-    flex: 1;
-    min-width: 0;
-    color: var(--color-accent-orange);
-    font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 0.05em;
-    line-height: 1.35;
-    text-transform: uppercase;
-  }
-
-  .winner-card__sponsor-row .winner-card__challenge {
-    font-size: clamp(0.88rem, 2.2vw, 1.05rem);
-    letter-spacing: 0.04em;
-    line-height: 1.25;
-  }
-
-  .winner-card__logo-wrap + .winner-card__challenge {
-    font-size: 0.78rem;
-  }
-
-  .winner-card__project {
-    margin: 0;
-    font-size: clamp(1.15rem, 2.5vw, 1.35rem);
-    line-height: 1.25;
-  }
-
-  .winner-card__project a {
-    color: var(--color-text);
-    text-decoration: none;
-    transition: color var(--duration-fast) ease;
-  }
-
-  .winner-card__project a:hover {
-    color: var(--color-primary);
-  }
-
-  .winner-card__team {
-    margin: 0;
-    color: var(--color-text-dim);
-    font-size: 0.95rem;
-  }
-
-  .winner-card__cta {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    margin-top: auto;
-    padding-top: var(--space-xs);
-    color: var(--color-primary);
-    font-size: 0.92rem;
-    font-weight: 700;
-    text-decoration: none;
-  }
-
-  .winner-card__cta:hover {
-    text-decoration: underline;
   }
 
   .winners__footnote {

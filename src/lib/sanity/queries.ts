@@ -59,7 +59,7 @@ export const QUERIES = {
   projectBySlug: `*[_type == "hackathonProject" && slug.current == $slug][0] ${projectDetailProjection}`,
 
   teamSlugs: `*[_type == "team" && defined(slug.current)] | order(slug.current asc).slug.current`,
-  teamList: `*[_type == "team"] ${teamDetailProjection} | order(name asc)`,
+  teamList: `*[_type == "team" && defined(slug.current)] ${teamDetailProjection} | order(name asc)`,
   teamBySlug: `*[_type == "team" && slug.current == $slug][0] ${teamDetailProjection}`,
 
   /** One entry per sponsor that has a winner assigned in Studio. */

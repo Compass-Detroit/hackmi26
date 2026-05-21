@@ -108,4 +108,37 @@ describe("ProjectCard", () => {
     expect($("article.project-card").length).toBe(0);
     expect($(".compact-info h3").text()).toBe("MittenHarvest AI");
   });
+
+  it("renders winner ribbon in compact variant when awardingSponsor is set", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(ProjectCard, {
+      props: {
+        project: { ...baseProject, awardingSponsor: "dte" as const },
+        variant: "compact",
+      },
+    });
+    const $ = cheerio.load(html);
+
+    expect($(".winner-ribbon").length).toBe(1);
+    expect($(".winner-ribbon").text()).toContain("DTE AI Challenge");
+  });
+
+  it("renders main image with lazy loading in full card", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(ProjectCard, {
+      props: {
+        project: {
+          ...baseProject,
+          mainImage: {
+            _type: "image",
+            asset: { _ref: "image-abc-200x200-png" },
+          },
+        },
+      },
+    });
+    const $ = cheerio.load(html);
+
+    expect($("img").length).toBeGreaterThanOrEqual(1);
+    expect($("img").attr("loading")).toBe("lazy");
+  });
 });
