@@ -162,8 +162,8 @@ const selfHostedFontFaces = `
           />
           <script is:inline define:vars={{ gaMeasurementId }}>
             window.dataLayer = window.dataLayer || [];
-            function gtag() {
-              dataLayer.push(arguments);
+            function gtag(...args) {
+              window.dataLayer.push(args);
             }
 
             // Avoid double-init if ClientRouter re-evaluates head scripts
