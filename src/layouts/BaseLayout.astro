@@ -26,6 +26,32 @@ const {
 const fbAppId = import.meta.env.PUBLIC_FB_APP_ID?.trim();
 const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID?.trim();
 
+/**
+ * Inline gtag bootstrap as a string so prettier-plugin-astro does not parse
+ * the script body (define:vars + modern JS has triggered SyntaxError on check).
+ */
+const gtagBootstrap = gaMeasurementId
+  ? `
+window.dataLayer = window.dataLayer || [];
+function gtag() {
+  window.dataLayer.push(arguments);
+}
+if (!window.__hackmiGtagInit) {
+  window.__hackmiGtagInit = true;
+  gtag("js", new Date());
+  gtag("config", ${JSON.stringify(gaMeasurementId)}, { send_page_view: false });
+  function sendGaPageView() {
+    gtag("event", "page_view", {
+      page_title: document.title,
+      page_location: location.href,
+      page_path: location.pathname + location.search + location.hash,
+    });
+  }
+  document.addEventListener("astro:page-load", sendGaPageView);
+}
+`.trim()
+  : "";
+
 const defaultOgPath = `${base}social-card.jpg`;
 const image = imageProp ?? defaultOgPath;
 
@@ -160,31 +186,7 @@ const selfHostedFontFaces = `
             async
             src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`}
           />
-          <script is:inline define:vars={{ gaMeasurementId }}>
-            window.dataLayer = window.dataLayer || [];
-            function gtag(...args) {
-              window.dataLayer.push(args);
-            }
-
-            // Avoid double-init if ClientRouter re-evaluates head scripts
-            if (!window.__hackmiGtagInit) {
-              window.__hackmiGtagInit = true;
-              gtag("js", new Date());
-              gtag("config", gaMeasurementId, { send_page_view: false });
-
-              function sendGaPageView() {
-                gtag("event", "page_view", {
-                  page_title: document.title,
-                  page_location: location.href,
-                  page_path:
-                    location.pathname + location.search + location.hash,
-                });
-              }
-
-              // First load + ClientRouter navigations
-              document.addEventListener("astro:page-load", sendGaPageView);
-            }
-          </script>
+          <script is:inline set:html={gtagBootstrap} />
         </>
       )
     }
