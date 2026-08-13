@@ -21,7 +21,7 @@ Release history: [CHANGELOG.md](CHANGELOG.md).
 - **Three.js background** — Particle field and wireframe accents (respects reduced motion; pause control)
 - **Design system** — Scoped component styles plus tokens in `src/styles/global.css` (self-hosted **Tiny5** + **Nunito**)
 - **Configurable imagery** — Header brand, org logos, footer sponsors (`src/data/siteLogos.ts`)
-- **Analytics** — [Vercel Analytics](https://vercel.com/docs/analytics) (`@vercel/analytics`)
+- **Analytics** — [Vercel Analytics](https://vercel.com/docs/analytics) (`@vercel/analytics`); optional GA4 via `PUBLIC_GA_MEASUREMENT_ID`
 - **TypeScript**, sitemap, client-side transitions (`ClientRouter`)
 
 ## Requirements
@@ -56,9 +56,11 @@ npm run preview
 PUBLIC_SANITY_PROJECT_ID=your_project_id
 PUBLIC_SANITY_DATASET=production
 PUBLIC_SANITY_STRICT_MODE=false
+PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXX
 ```
 
 - Set `PUBLIC_SANITY_STRICT_MODE=true` in production to fail builds when Sanity fetches fail instead of silently shipping empty fallback content.
+- Set `PUBLIC_GA_MEASUREMENT_ID` to enable Google Analytics 4 (gtag). Leave unset to skip loading the tag.
 
 **Standalone Studio** (`studio-hack-michigan-/`) resolves project and dataset in `sanity.env.ts`:
 
@@ -69,6 +71,8 @@ PUBLIC_SANITY_STRICT_MODE=false
 The Sanity CLI loads `.env` from `studio-hack-michigan-/` when you run `sanity dev` or `sanity deploy`.
 
 For Facebook Open Graph sharing you can set `PUBLIC_FB_APP_ID` (see `src/env.d.ts`).
+
+For Google Analytics 4, set `PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXX`. When present, `BaseLayout` loads gtag.js and records page views on first load and on Astro `ClientRouter` navigations.
 
 ### Deploy trigger env
 
