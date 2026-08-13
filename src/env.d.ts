@@ -12,6 +12,8 @@ declare module "*.astro" {
 interface ImportMetaEnv {
   /** Facebook App ID for `fb:app_id` (Open Graph). Set in Vercel / `.env`. */
   readonly PUBLIC_FB_APP_ID?: string;
+  /** GA4 Measurement ID (e.g. `G-XXXXXXXX`). When set, BaseLayout injects gtag. */
+  readonly PUBLIC_GA_MEASUREMENT_ID?: string;
   /** Sanity project ID. Defaults to the HackMI project in `astro.config.mjs` if unset. */
   readonly PUBLIC_SANITY_PROJECT_ID?: string;
   /** Sanity dataset. Defaults to `production` in `astro.config.mjs` if unset. */

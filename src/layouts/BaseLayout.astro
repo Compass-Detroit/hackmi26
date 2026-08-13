@@ -24,6 +24,7 @@ const {
 } = Astro.props;
 
 const fbAppId = import.meta.env.PUBLIC_FB_APP_ID?.trim();
+const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID?.trim();
 
 const defaultOgPath = `${base}social-card.jpg`;
 const image = imageProp ?? defaultOgPath;
@@ -151,6 +152,43 @@ const selfHostedFontFaces = `
     />
     <title>{title}</title>
     <ClientRouter />
+
+    {
+      gaMeasurementId && (
+        <>
+          <script
+            async
+            src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`}
+          />
+          <script is:inline define:vars={{ gaMeasurementId }}>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+              dataLayer.push(arguments);
+            }
+            window.gtag = gtag;
+
+            // Avoid double-init if ClientRouter re-evaluates head scripts
+            if (!window.__hackmiGtagInit) {
+              window.__hackmiGtagInit = true;
+              gtag("js", new Date());
+              gtag("config", gaMeasurementId, { send_page_view: false });
+
+              function sendGaPageView() {
+                gtag("event", "page_view", {
+                  page_title: document.title,
+                  page_location: location.href,
+                  page_path:
+                    location.pathname + location.search + location.hash,
+                });
+              }
+
+              // First load + ClientRouter navigations
+              document.addEventListener("astro:page-load", sendGaPageView);
+            }
+          </script>
+        </>
+      )
+    }
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
